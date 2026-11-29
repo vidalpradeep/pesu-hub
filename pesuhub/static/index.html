@@ -1,0 +1,1007 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PESU Hub</title>
+<meta name="author" content="Vidal Pradeep">
+<style>
+  :root{
+    --bg:#f4f6fa; --panel:#fff; --ink:#18212f; --muted:#5d6b7e; --line:#e2e7ef;
+    --brand:#0b4f8a; --brand-2:#f28c28; --ok:#1f8a4c; --warn:#b4540a; --bad:#b3261e;
+    --chip:#eef3fa; --new:#fff4e6; --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#10151d; --panel:#171e29; --ink:#e7edf5; --muted:#97a3b4; --line:#273141;
+      --brand:#5aa6ea; --chip:#1f2a39; --new:#2b2216; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  header{display:flex;align-items:center;gap:16px;padding:12px 24px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  header h1{font-size:17px;margin:0;font-weight:650;letter-spacing:.2px}
+  header h1 span{color:var(--brand-2)}
+  nav{display:flex;gap:4px;margin-left:12px;flex-wrap:wrap}
+  header{flex-wrap:wrap}
+  nav button{border:0;background:none;color:var(--muted);padding:8px 12px;border-radius:8px;font:inherit;cursor:pointer;font-weight:550}
+  nav button.on{background:var(--chip);color:var(--brand)}
+  .badge{display:inline-block;min-width:18px;padding:0 6px;border-radius:9px;background:var(--brand-2);color:#fff;font-size:11px;text-align:center;margin-left:4px}
+  .who{margin-left:auto;display:flex;align-items:center;gap:10px;color:var(--muted)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--bad);display:inline-block}
+  .dot.on{background:var(--ok)}
+  main{max-width:1100px;margin:0 auto;padding:20px 24px 80px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  input[type=text],input[type=password],input[type=number],select,textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+  input[type=text].search{flex:1;min-width:240px}
+  button.btn{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:550}
+  button.btn:hover{border-color:var(--brand)}
+  button.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  button.small{padding:3px 8px;font-size:12.5px}
+  button:disabled{opacity:.5;cursor:default}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-top:10px}
+  .ann.new{background:var(--new);border-color:#f2c38e}
+  .ann h3{margin:0 0 2px;font-size:15px}
+  .meta{color:var(--muted);font-size:12.5px}
+  .ann p{margin:6px 0 0;color:var(--ink);opacity:.9;white-space:pre-wrap}
+  .files{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .file{display:inline-flex;align-items:center;gap:6px;background:var(--chip);border-radius:6px;padding:3px 8px;font-size:12.5px;cursor:pointer;border:0;color:var(--ink)}
+  .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;background:var(--brand-2);color:#fff;margin-left:6px;vertical-align:2px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+  .chip{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:3px 11px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink)}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+  .subj{cursor:pointer}
+  .subj:hover td{background:var(--chip)}
+  .ok{color:var(--ok)} .muted{color:var(--muted)}
+  .unit h4{margin:16px 0 4px;font-size:14px}
+  .progress{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:10px 24px;display:none;z-index:6}
+  .bar{height:6px;background:var(--chip);border-radius:3px;overflow:hidden;margin-top:6px}
+  .bar i{display:block;height:100%;background:var(--brand);width:0;transition:width .3s}
+  .overlay{position:fixed;inset:0;background:rgba(10,16,26,.55);display:flex;align-items:center;justify-content:center;z-index:10}
+  .login{width:360px;background:var(--panel);border-radius:14px;padding:24px;border:1px solid var(--line)}
+  .login h2{margin:0 0 4px}
+  .login input[type=text],.login input[type=password]{width:100%;margin-top:10px}
+  .login label.opt{font-size:13px;color:var(--muted)}
+  .err{color:var(--bad);margin-top:8px;min-height:20px}
+  .empty{color:var(--muted);padding:30px;text-align:center}
+  label.opt{display:flex;gap:8px;align-items:center;margin:8px 0}
+  .hidden{display:none!important}
+  .grid2{display:grid;grid-template-columns:200px 1fr;gap:10px 16px;align-items:center}
+  .toast{position:fixed;top:70px;right:20px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;z-index:20;opacity:0;transition:opacity .2s}
+  .toast.on{opacity:.95}
+  .byline{display:block;font-size:10.5px;font-weight:500;color:var(--muted);letter-spacing:.3px;margin-top:-2px}
+  footer.credit{text-align:center;color:var(--muted);font-size:12.5px;padding:24px 0 8px;border-top:1px solid var(--line);margin-top:40px}
+  footer.credit b{color:var(--brand-2);font-weight:650}
+  .att-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+  .att{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-top:10px}
+  .att h4{margin:0;font-size:14px}
+  .att .pct{font-size:28px;font-weight:700;line-height:1.1;margin-top:6px}
+  .att .pbar{height:8px;border-radius:4px;background:var(--chip);margin:8px 0 6px;position:relative;overflow:visible}
+  .att .pbar i{display:block;height:100%;border-radius:4px}
+  .att .pbar .mark{position:absolute;top:-3px;width:2px;height:14px;background:var(--ink);opacity:.6}
+  .att .line{font-size:13px;margin-top:3px}
+  .s-safe{color:var(--ok)} .s-below_target{color:var(--warn)} .s-danger{color:var(--warn)} .s-done{color:var(--bad)}
+  .bg-safe{background:var(--ok)} .bg-below_target,.bg-danger{background:var(--warn)} .bg-done{background:var(--bad)}
+  .done-banner{background:var(--bad);color:#fff;border-radius:var(--radius);padding:12px 16px;margin-top:12px;font-weight:650;font-size:15px}
+  .big{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap}
+  .big .pct{font-size:40px}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+  .cal .hd{font-size:11px;color:var(--muted);text-align:center;font-weight:600;text-transform:uppercase}
+  .cal .d{min-height:64px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;font-size:11.5px;cursor:pointer;background:var(--panel);overflow:hidden}
+  .cal .d .n{font-weight:650;font-size:13px}
+  .cal .d.out{visibility:hidden}
+  .cal .d.past{opacity:.45;cursor:default}
+  .cal .d.today{outline:2px solid var(--brand)}
+  .cal .d.sel{box-shadow:0 0 0 2px var(--brand-2)}
+  .cal .d.holiday{background:rgba(179,38,30,.13)} .cal .d.test{background:rgba(120,120,140,.18)}
+  .cal .d.weekend,.cal .d.free{background:var(--bg)} .cal .d.bunk{background:rgba(242,140,40,.25)}
+  .cal .d.mine{border-color:var(--brand-2);border-style:dashed}
+  .cal .d .lb{color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cal-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)}
+  .cal-legend .lg::before{content:'';display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--line)}
+  .lg.class::before{background:var(--panel)} .lg.bunk::before{background:rgba(242,140,40,.45)} .lg.holiday::before{background:rgba(179,38,30,.3)}
+  .lg.test::before{background:rgba(120,120,140,.35)} .lg.mine::before{border:1px dashed var(--brand-2)}
+  #dayPanel .card{margin-top:12px}
+  .hero{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;background:linear-gradient(120deg,rgba(11,79,138,.14),rgba(242,140,40,.14));border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .hero h2{margin:0 0 4px;font-size:22px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:12px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;cursor:pointer}
+  .stat .v{font-size:24px;font-weight:700} .stat .k{color:var(--muted);font-size:12.5px}
+  .features{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:8px}
+  .feat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;cursor:pointer}
+  .feat:hover{border-color:var(--brand)}
+  .feat b{display:block;margin-bottom:4px} .feat span{color:var(--muted);font-size:13px}
+  .feat .newtag{float:right;font-size:10.5px;background:var(--brand-2);color:#fff;border-radius:8px;padding:0 6px}
+  .whatsnew{background:var(--new);border:1px solid #f2c38e;border-radius:var(--radius);padding:12px 16px;margin-top:12px}
+  .whatsnew ul{margin:6px 0 8px;padding-left:20px}
+  .gpa-big{display:flex;gap:30px;flex-wrap:wrap;align-items:flex-end}
+  .gpa-big .pct{font-size:40px;font-weight:700;line-height:1}
+  .sembars{display:flex;gap:10px;align-items:flex-end;height:110px;margin-top:12px}
+  .sembars div{flex:1;max-width:80px;text-align:center;font-size:12px;color:var(--muted)}
+  .sembars i{display:block;background:var(--brand);border-radius:6px 6px 0 0;margin:0 auto 4px;width:70%}
+  table.wi input,table.wi select{width:64px;padding:4px 6px}
+  table.wi td{vertical-align:middle}
+  .need span{display:inline-block;font-size:11.5px;background:var(--chip);border-radius:6px;padding:1px 6px;margin:1px}
+  .need span.no{opacity:.45;text-decoration:line-through}
+  .form-row{display:flex;gap:12px;align-items:flex-start}
+  .pill{font-size:11.5px;border-radius:9px;padding:1px 8px;color:#fff;white-space:nowrap}
+  .pill.pending{background:var(--warn)} .pill.submitted,.pill.done{background:var(--ok)} .pill.hidden{background:var(--muted)}
+  .bb{display:inline-block;font-size:11.5px;font-weight:650;border-radius:9px;padding:1px 9px;color:#fff;white-space:nowrap}
+  .bb.one{background:#1f8a4c} .bb.two{background:#c26a12}
+  .bridge{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-left:5px solid #1f8a4c;border-radius:8px;padding:9px 12px;margin-top:8px}
+  .bridge.two{border-left-color:#c26a12}
+  .apppw{border:2px solid var(--brand-2);background:rgba(242,140,40,.12);border-radius:12px;padding:16px 18px;margin:14px 0}
+  .apppw h3{margin:0 0 6px;font-size:21px;color:var(--brand-2)}
+  .apppw .bigtxt{font-size:17px;line-height:1.6}
+  .apppw code{font-size:20px;font-weight:700;letter-spacing:2px;background:var(--panel);border:1px dashed var(--brand-2);border-radius:6px;padding:2px 8px;color:var(--brand-2)}
+  .apppw a{color:var(--brand-2);font-weight:700}
+  .filterbox{margin-top:10px}
+  .filterbox label{display:inline-flex;gap:6px;align-items:center;margin:4px 14px 4px 0}
+  .askbar{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:30;background:var(--panel);border:2px solid var(--brand-2);border-radius:12px;padding:12px 16px;box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center}
+  .subjtag{display:inline-block;font-size:11.5px;font-weight:650;background:var(--brand);color:#fff;border-radius:8px;padding:1px 8px;white-space:nowrap}
+  .due{display:inline-block;font-size:12px;font-weight:650;border-radius:8px;padding:1px 8px;background:var(--chip);white-space:nowrap}
+  .due.hot{background:var(--bad);color:#fff}
+  .assign{border:2px solid var(--brand);margin-top:12px}
+  .assign-row{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+  .assign-row:last-child{border-bottom:0}
+  .filterbox.intro{border:3px solid var(--brand-2);background:rgba(242,140,40,.1);padding:22px 24px;font-size:16px}
+  .filterbox.intro h3{font-size:22px;margin:0 0 6px;color:var(--brand-2)}
+  .filterbox.intro label{font-size:16px} .filterbox.intro input[type=checkbox]{width:18px;height:18px}
+  .filterbox:not(.intro) .intro-only{display:none}
+  .filterbox.intro #saveFilters{font-size:16px;padding:9px 18px}
+  .labbox{display:inline-flex;align-items:center;gap:4px;background:rgba(242,140,40,.18);border:2px solid var(--brand-2);border-radius:10px;padding:4px 8px;font-weight:700;color:var(--brand-2);font-size:15px}
+  .labbox input{width:58px!important;font-size:15px;font-weight:700;border:0!important;background:var(--panel);color:var(--ink)}
+  .labbox small{font-weight:600}
+  .labnote{background:rgba(242,140,40,.13);border-left:5px solid var(--brand-2);border-radius:8px;padding:10px 14px;margin:6px 0 10px;font-size:14.5px}
+  .meme-strip{margin-top:26px}
+  .meme-strip h3{margin:0 0 10px}
+  .meme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-items:start}
+  .meme-grid img,.meme-side img{width:100%;height:auto;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:#000;display:block}
+  .meme-side{position:fixed;top:90px;width:calc((100vw - 1100px) / 2 - 36px);max-width:300px;display:none;flex-direction:column;gap:14px;z-index:1}
+  .meme-side.left{left:18px} .meme-side.right{right:18px}
+  @media (min-width:1580px){ .meme-side{display:flex} #tab-home .meme-strip{display:none} }
+  @media (max-height:760px){ .meme-side img:nth-child(2){display:none} }
+  .needpw{background:var(--bad);color:#fff;border-radius:12px;padding:16px 20px;font-size:18px;line-height:1.5;margin-bottom:12px;box-shadow:0 4px 18px rgba(179,38,30,.35)}
+  .needpw b{font-size:19px}
+  .pwtag{display:inline-block;font-size:11px;font-weight:700;background:var(--bad);color:#fff;border-radius:8px;padding:1px 7px;margin-left:4px;vertical-align:2px}
+  .examnote{background:rgba(31,138,76,.13);border-left:5px solid var(--ok);border-radius:8px;padding:8px 12px;margin-top:8px}
+  .watermark{position:fixed;right:14px;bottom:10px;font-size:11.5px;color:var(--muted);opacity:.55;pointer-events:none;user-select:none;z-index:4;letter-spacing:.3px}
+</style>
+</head>
+<body>
+<header>
+  <h1>PESU <span>Hub</span><small class="byline">made by Vidal Pradeep</small></h1>
+  <nav>
+    <button data-tab="home" class="on">Home</button>
+    <button data-tab="news">News <span id="newBadge" class="badge hidden"></span></button>
+    <button data-tab="attendance">Attendance</button>
+    <button data-tab="grades">Grades</button>
+    <button data-tab="forms">Forms <span id="formBadge" class="badge hidden"></span></button>
+    <button data-tab="courses">Course files</button>
+    <button data-tab="search">Search</button>
+    <button data-tab="settings">Settings</button>
+  </nav>
+  <div class="who"><span class="dot" id="dot"></span><span id="who">Not signed in</span>
+    <button class="btn small" id="signBtn">Sign in</button></div>
+</header>
+
+<main>
+  <!-- NEWS -->
+  <!-- HOME -->
+  <section id="tab-home">
+    <div class="hero">
+      <div><h2>Welcome to PESU Hub<span id="heroName"></span> 👋</h2>
+        <p class="muted">Everything from PESU Academy in one place, plus tools PESU doesn't have. Made by Vidal Pradeep.</p></div>
+    </div>
+    <div class="stats" id="homeStats"></div>
+    <div id="homeAssign"></div>
+    <div id="whatsNew"></div>
+    <h3 style="margin:22px 0 4px">What you can do with PESU Hub</h3>
+    <div class="features" id="features"></div>
+    <div class="meme-strip">
+      <h3>Syllabus is one Red Bull away 🥤</h3>
+      <div class="meme-grid">
+        <img src="/static/memes/study-mood.webp" alt="Exams are here and I'm still waiting for the study mood to kick in">
+        <img src="/static/memes/worst-exam-so-far.png" alt="This is the worst exam I've ever had. This is the worst exam you've had, so far">
+        <img src="/static/memes/esa-reval-money.webp" alt="jawahar and my ESA reval money">
+        <img src="/static/memes/clown-circus.webp" alt="Don't blame the clown for acting like a clown. Ask yourself why you keep going to the circus.">
+      </div>
+    </div>
+  </section>
+
+  <!-- GRADES -->
+  <section id="tab-grades" class="hidden">
+    <div class="row"><b style="font-size:16px">SGPA / CGPA</b><span class="muted">Your PESU results, calculated the PESU way. Try what-ifs for this semester.</span>
+      <button class="btn small" id="gradesRefresh" style="margin-left:auto">↻ Refresh from PESU</button></div>
+    <div id="gpaTop"></div>
+    <div class="card" id="whatIfCard"></div>
+    <div class="card" id="goalCard"></div>
+    <div id="pastSems"></div>
+    <p class="muted" style="font-size:12.5px">How grades are calculated: ISA 1 and ISA 2 (/40 each) are scaled to /20 each, plus assignment /10, giving Final ISA /50. ESA /100 is scaled to /50, for a total /100. 5-credit courses add lab /20, so they're totalled out of 120 and scaled back to 100. PESU doesn't show lab marks, so enter what you expect. Grade points: S 10 · A 9 · B 8 · C 7 · D 6 · E 5 · F 0. An F still counts its credits. You can change the grade cut-offs in Settings.</p>
+  </section>
+
+  <!-- FORMS (Gmail) -->
+  <section id="tab-forms" class="hidden">
+    <div id="formsBody"></div>
+  </section>
+
+  <section id="tab-news" class="hidden">
+    <div class="row">
+      <input type="text" class="search" id="annQ" placeholder="Search announcements (e.g. timetable, club, ESA)…">
+      <button class="btn" id="annRefresh">↻ Check now</button>
+      <button class="btn" id="annRead">Mark all read</button>
+    </div>
+    <div class="chips" id="annChips"></div>
+    <div class="row" style="margin-top:8px"><button class="btn small" id="filterBtn">🔕 Hide stuff I don't need</button><span class="muted" id="hiddenInfo"></span></div>
+    <div class="card filterbox hidden" id="filterBox">
+      <div class="intro-only"><h3>👋 First time here? Pick what you DON'T want to see</h3>
+        <p>PESU posts notices for every programme (MBA, LLB, BBA…), backlog exams, clubs and more. Tick what to hide, so News shows only what matters to you. You can change this anytime with the 🔕 button.</p></div>
+      <b>Hide these announcements</b> <span class="muted">(they also won't notify you)</span>
+      <div class="examnote">📝 <b>Your main exam notices are always shown</b> (ESA/ISA timetables, results, seating, hall tickets) and can't be hidden. Only <b>backlog</b> notices have their own option below.</div>
+      <div id="muteCats" style="margin-top:6px"></div>
+      <div class="row" style="margin-top:6px"><span>My programme:</span><input type="text" id="myProg" style="width:120px">
+        <span class="muted">"Other programmes" hides notices naming another programme (MBA, LLB, BBA, M.Sc…) unless they also mention yours.</span></div>
+      <div class="row" style="margin-top:6px"><span>Also hide anything containing:</span><input type="text" id="muteWords" placeholder="e.g. hostel, PhD, alumni" style="flex:1;min-width:220px"></div>
+      <div class="row" style="margin-top:10px"><button class="btn primary small" id="saveFilters">Save filters</button><label class="opt" style="margin:0"><input type="checkbox" id="showHidden"> Show hidden ones anyway (greyed out)</label></div>
+    </div>
+    <div class="meta" id="annMeta" style="margin-top:8px"></div>
+    <div id="annList"></div>
+  </section>
+
+  <!-- COURSES -->
+  <section id="tab-courses" class="hidden">
+    <div class="row">
+      <select id="semSel"></select>
+      <span class="muted">File types:</span>
+      <span id="typeChips" class="row"></span>
+      <button class="btn" id="openRoot" style="margin-left:auto">📂 Open downloads folder</button>
+    </div>
+    <div class="card">
+      <table>
+        <thead><tr><th style="width:28px"><input type="checkbox" id="allSubs"></th><th>Code</th><th>Subject</th><th>Files found</th><th>Downloaded</th><th></th></tr></thead>
+        <tbody id="subBody"><tr><td colspan="6" class="empty">Pick a semester.</td></tr></tbody>
+      </table>
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" id="scanDl">⬇ Download everything for ticked subjects</button>
+        <button class="btn" id="scanOnly">Just list the files</button>
+        <span class="muted">Only new files are downloaded, so you can run this every week.</span>
+      </div>
+    </div>
+    <div id="matView"></div>
+  </section>
+
+  <!-- ATTENDANCE -->
+  <section id="tab-attendance" class="hidden">
+    <div class="row">
+      <select id="attSem"></select>
+      <label class="row" style="gap:6px">Target <input type="range" id="attTarget" min="50" max="100" step="1" style="width:140px"> <b id="attTargetVal"></b></label>
+      <button class="btn" id="attHoliday">🏖 Today is a holiday</button>
+      <button class="btn" id="attRefresh" style="margin-left:auto">↻ Refresh from PESU</button>
+    </div>
+    <div id="attOverall"></div>
+    <div id="attUpcoming"></div>
+    <div id="attSubjects" class="att-grid"></div>
+    <div id="attBridges"></div>
+    <div id="attStudy"></div>
+    <div class="card" id="attCalCard">
+      <div class="row"><button class="btn small" id="calPrev">‹</button><h3 id="calTitle" style="margin:0;min-width:170px;text-align:center"></h3><button class="btn small" id="calNext">›</button>
+        <span class="muted" style="margin-left:auto">Click a day to plan a bunk, or to mark a surprise holiday</span></div>
+      <div class="cal-legend"><span class="lg class">Classes</span><span class="lg bunk">Bunk planned</span><span class="lg holiday">Holiday</span><span class="lg test">ISA / exams</span><span class="lg mine">Marked by you</span></div>
+      <div class="cal" id="cal"></div>
+      <div id="dayPanel"></div>
+    </div>
+    <p class="muted" style="font-size:12.5px">How this works: PESU's attendance totals already include any extra classes that have happened. Future classes are counted from your timetable on the official calendar, skipping holidays, ISA days and Sundays, and following swap days like "Tuesday timetable" up to the last working day. If the college declares a surprise holiday or an extra class, mark that day yourself.</p>
+  </section>
+
+  <!-- SEARCH -->
+  <section id="tab-search" class="hidden">
+    <input type="text" class="search" id="allQ" placeholder="Search everything: announcements, slides, notes, question banks…" style="width:100%">
+    <div id="searchOut"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="tab-settings" class="hidden">
+    <div class="card grid2">
+      <b>Save files to</b><input type="text" id="setDir">
+      <b>Check for news every</b><span><input type="number" id="setMin" min="10" style="width:90px"> minutes</span>
+      <b>Highlight keywords</b><textarea id="setKw" rows="2"></textarea>
+      <b>Notifications</b><label class="opt"><input type="checkbox" id="setNotify"> Turn on Windows notifications (off by default). Hidden announcement types never notify <button class="btn small" id="testNotify">Test</button></label>
+      <b>Stay signed in</b><label class="opt"><input type="checkbox" id="setAlive"> Keep the PESU session alive (stops the 20-minute logout)</label>
+      <b>Attachments</b><label class="opt"><input type="checkbox" id="setAuto"> Auto-download files attached to new announcements</label>
+      <b>Start with Windows</b><label class="opt"><input type="checkbox" id="setStartup"> Run PESU Hub quietly in the background when I log in</label>
+      <b>Absent alerts</b><label class="opt"><input type="checkbox" id="setAbsent"> Notify me when PESU marks me absent, so I can catch mistakes (needs notifications on)</label>
+      <b>Bridge bunks</b><span>Show bridges where I bunk up to <input type="number" id="setGap" min="1" max="3" style="width:60px"> day(s) (2 = show both 1-day and 2-day bunks)</span>
+      <b>Bridge alerts</b><label class="opt"><input type="checkbox" id="setBridgeAl"> Tell me about bridge bunks at the start of the semester and a week before each one (needs notifications on)</label>
+      <b>Study week</b><span>Keep the last <input type="number" id="setStudy" min="0" max="15" style="width:60px"> class days before the last working day free for studying</span>
+      <b>Grade cut-offs</b><input type="text" id="setBands" placeholder="S:90, A:80, B:70, C:60, D:50, E:40">
+      <b>Default lab marks</b><span><input type="number" id="setLab" min="0" max="20" style="width:70px"> / 20 assumed for 5-credit courses (change per subject in Grades)</span>
+      <span></span><span><button class="btn primary" id="saveSet">Save settings</button></span>
+    </div>
+    <div class="card">
+      <b>Account</b>
+      <p class="muted" id="acctInfo"></p>
+      <button class="btn" id="forget" style="border-color:var(--bad);color:var(--bad)">Sign out &amp; remove my data from this PC</button>
+      <p class="muted" style="font-size:12.5px">Signing out forgets your PESU and Gmail passwords and deletes your attendance, marks, what-if grades, bunk plan, forms and announcements stored by PESU Hub on this PC. Files you downloaded to your downloads folder are not touched.</p>
+    </div>
+  </section>
+  <footer class="credit">PESU Hub · Made by <b>Vidal Pradeep</b></footer>
+</main>
+<div class="meme-side left"><img src="/static/memes/study-mood.webp" alt=""><img src="/static/memes/worst-exam-so-far.png" alt=""></div>
+<div class="meme-side right"><img src="/static/memes/esa-reval-money.webp" alt=""><img src="/static/memes/clown-circus.webp" alt=""></div>
+<div class="watermark">© Made by Vidal Pradeep</div>
+
+<div class="progress" id="prog"><div class="row"><b id="progTitle"></b><span class="muted" id="progMsg"></span><span id="progNum" style="margin-left:auto"></span></div><div class="bar"><i id="progBar"></i></div></div>
+
+<div class="overlay hidden" id="loginBox">
+  <form class="login" id="loginForm">
+    <h2>Sign in to PESU Academy</h2>
+    <div class="muted">Same SRN/username and password you use on pesuacademy.com. They only go to PESU Academy.</div>
+    <input type="text" id="lu" placeholder="SRN / username" autocomplete="username" required>
+    <input type="password" id="lp" placeholder="Password" autocomplete="current-password" required>
+    <label class="opt"><input type="checkbox" id="lr" checked> Remember me (auto sign-in again when PESU logs you out)</label>
+    <div class="err" id="lerr"></div>
+    <div class="row"><button class="btn primary" type="submit" id="lbtn">Sign in</button><button class="btn" type="button" id="lcancel">Cancel</button></div>
+  </form>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S = {}; let anns = []; let annFilter = 'All'; let subjects = []; let types = new Set();
+let semesters = [];
+
+async function api(path, body){
+  const opt = body === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json','X-PESU-Hub':'1'}, body:JSON.stringify(body)};
+  const r = await fetch('/api/' + path, opt);
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { showLogin(j.message); throw new Error(j.message || 'Not signed in'); }
+  if (!r.ok) throw new Error(j.message || ('Error ' + r.status));
+  return j;
+}
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'), 3000); }
+
+// ---------- tabs
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hidden', s.id !== 'tab-' + b.dataset.tab));
+  if (b.dataset.tab === 'courses' && !semesters.length && S.logged_in) loadSemesters();
+  if (b.dataset.tab === 'attendance' && !ATT) loadAttendance();
+  if (b.dataset.tab === 'grades' && !GR) loadGrades();
+  if (b.dataset.tab === 'forms') loadForms();
+  if (b.dataset.tab === 'home') loadHome();
+  if (b.dataset.tab === 'news' && S.settings && !S.settings.seen_news_filter) {
+    renderFilterBox(); $('#filterBox').classList.remove('hidden'); $('#filterBox').classList.add('intro');
+    S.settings.seen_news_filter = true; api('settings', {seen_news_filter: true});  // never auto-open again
+  }
+});
+
+// ---------- status / login
+async function refreshStatus(){
+  S = await api('status');
+  $('#dot').classList.toggle('on', S.logged_in);
+  $('#who').textContent = S.logged_in ? (S.display_name || S.username) : (S.username ? 'Signed out' : 'Not signed in');
+  $('#signBtn').classList.toggle('hidden', S.logged_in);
+  const nb = $('#newBadge'); nb.textContent = S.new_count; nb.classList.toggle('hidden', !S.new_count);
+  document.title = (S.new_count ? `(${S.new_count}) ` : '') + 'PESU Hub · by Vidal Pradeep';
+  $('#annMeta').textContent = (S.last_check ? 'Last checked ' + new Date(S.last_check*1000).toLocaleString() : '') + (S.last_error ? ' · ⚠ ' + S.last_error : '');
+  $('#acctInfo').textContent = S.username ? `Signed in as ${S.username}. Password ${S.remembered ? 'is saved in Windows Credential Manager' : 'is not saved'}.` : 'Not signed in.';
+  if (!types.size) S.default_types.forEach(t => types.add(String(t)));
+  showJob(S.job);
+  return S;
+}
+function showLogin(msg){
+  $('#loginBox').classList.remove('hidden');
+  if (S.username) $('#lu').value = S.username;
+  $('#lerr').textContent = msg && msg !== 'Please sign in to PESU Academy.' ? msg : '';
+  ($('#lu').value ? $('#lp') : $('#lu')).focus();
+}
+$('#signBtn').onclick = () => showLogin();
+$('#lcancel').onclick = () => $('#loginBox').classList.add('hidden');
+$('#loginForm').onsubmit = async e => {
+  e.preventDefault(); $('#lbtn').disabled = true; $('#lerr').textContent = 'Signing in…';
+  try {
+    await api('login', {username:$('#lu').value, password:$('#lp').value, remember:$('#lr').checked});
+    $('#lp').value = ''; $('#loginBox').classList.add('hidden');
+    await refreshStatus(); setTimeout(loadAnns, 2500); loadSemesters();
+  } catch(err){ $('#lerr').textContent = err.message; }
+  $('#lbtn').disabled = false;
+};
+
+// ---------- announcements
+const CATS = {
+  'All': null,
+  'New': a => a.is_new,
+  '⭐ Starred': a => a.starred,
+  'Exams & timetables': /time ?table|esa|isa|exam|hall ticket|seating|result/i,
+  'Clubs & events': /club|fest|event|hackathon|workshop|competition|recruit|audition|cultural|sports|seminar|webinar|talk/i,
+  'Rules & circulars': /rule|regulation|circular|policy|guideline|notice|attendance|fee|deadline|registration|withdraw/i,
+  'Placements & internships': /placement|internship|intern|job|career|company|drive/i,
+  'With files': a => a.files.length,
+};
+function annMatches(a){ const f = CATS[annFilter]; if (!f) return true; return typeof f === 'function' ? f(a) : f.test(a.title + ' ' + a.body); }
+function kwHit(a){ const kws = String(S.settings?.watch_keywords||'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean); const t=(a.title+' '+a.body).toLowerCase(); return kws.find(k=>t.includes(k)); }
+$('#annChips').innerHTML = Object.keys(CATS).map(k => `<button class="chip ${k==='All'?'on':''}" data-c="${esc(k)}">${esc(k)}</button>`).join('');
+$('#annChips').onclick = e => { const c = e.target.dataset.c; if (!c) return; annFilter = c; document.querySelectorAll('#annChips .chip').forEach(x=>x.classList.toggle('on', x.dataset.c===c)); renderAnns(); };
+async function loadAnns(){ anns = await api('announcements' + ($('#annQ').value ? '?q=' + encodeURIComponent($('#annQ').value) : '')); renderAnns(); }
+function annCard(a){
+  const hit = kwHit(a);
+  return `<div class="card ann ${a.is_new && !a.muted ?'new':''}" style="${a.muted ? 'opacity:.45' : ''}">
+    <div class="row" style="justify-content:space-between;flex-wrap:nowrap">
+      <h3>${esc(a.title)}${a.is_new?'<span class="tag">NEW</span>':''}${hit?`<span class="tag" style="background:var(--brand)">${esc(hit)}</span>`:''}</h3>
+      <button class="btn small" data-star="${esc(a.id)}" title="Star">${a.starred?'★':'☆'}</button></div>
+    <div class="meta">${esc(a.date)}</div>
+    ${a.body && a.body !== a.title ? `<p>${esc(a.body.slice(0,600))}</p>` : ''}
+    ${a.files.length ? `<div class="files">${a.files.map(f=>`<button class="file" data-fid="${esc(f.id)}" data-fname="${esc(f.name)}">📄 ${esc(f.name)} ⬇</button>`).join('')}</div>` : ''}
+  </div>`;
+}
+function renderAnns(){
+  const showHidden = $('#showHidden') && $('#showHidden').checked;
+  const hiddenN = anns.filter(a => a.muted).length;
+  $('#hiddenInfo').textContent = hiddenN ? `${hiddenN} announcement${hiddenN > 1 ? 's' : ''} hidden by your filters` : '';
+  const list = anns.filter(a => (showHidden || !a.muted) && annMatches(a));
+  $('#annList').innerHTML = list.length ? list.map(annCard).join('') : `<div class="empty">${S.logged_in ? 'Nothing here yet.' : 'Sign in to load announcements.'}</div>`;
+}
+document.addEventListener('click', async e => {
+  const f = e.target.closest('[data-fid]');
+  if (f) { toast('Downloading ' + f.dataset.fname + '…'); try { await api('announcements/file', {id:f.dataset.fid, name:f.dataset.fname, open:true}); toast('Saved to Announcements folder'); } catch(err){ toast(err.message); } }
+  const s = e.target.closest('[data-star]');
+  if (s) { await api('announcements/star', {id:s.dataset.star}); loadAnns(); }
+});
+let qT; $('#annQ').oninput = () => { clearTimeout(qT); qT = setTimeout(loadAnns, 250); };
+$('#annRefresh').onclick = async () => { $('#annRefresh').disabled = true; try { const r = await api('announcements/refresh', {}); toast(r.error ? r.error : (r.new ? r.new + ' new announcement(s)' : 'No new announcements')); await loadAnns(); await refreshStatus(); } catch(e){} $('#annRefresh').disabled = false; };
+$('#annRead').onclick = async () => { await api('announcements/read', {}); await loadAnns(); refreshStatus(); };
+
+function renderFilterBox(){
+  const muted = new Set(S.settings.muted_categories || []);
+  $('#muteCats').innerHTML = Object.entries(S.categories || {}).map(([k, label]) =>
+    `<label><input type="checkbox" class="muteCat" value="${k}" ${muted.has(k) ? 'checked' : ''}> ${esc(label)}</label>`).join('');
+  $('#myProg').value = S.settings.my_programme || 'B.Tech';
+  $('#muteWords').value = S.settings.mute_keywords || '';
+}
+$('#filterBtn').onclick = () => { renderFilterBox(); $('#filterBox').classList.remove('intro'); $('#filterBox').classList.toggle('hidden'); };
+$('#showHidden').onchange = renderAnns;
+$('#saveFilters').onclick = async () => {
+  await api('settings', {muted_categories: [...document.querySelectorAll('.muteCat:checked')].map(c => c.value),
+    my_programme: $('#myProg').value, mute_keywords: $('#muteWords').value});
+  await refreshStatus(); await loadAnns(); $('#filterBox').classList.add('hidden'); $('#filterBox').classList.remove('intro'); toast('Filters saved');
+};
+
+// ---------- courses
+$('#typeChips').innerHTML = '';
+function renderTypes(){
+  $('#typeChips').innerHTML = Object.entries(S.content_types).map(([id,n]) => `<button class="chip ${types.has(id)?'on':''}" data-t="${id}">${esc(n)}</button>`).join('');
+}
+$('#typeChips').onclick = e => { const t = e.target.dataset.t; if (!t) return; types.has(t) ? types.delete(t) : types.add(t); renderTypes(); };
+async function loadSemesters(){
+  try { semesters = await api('semesters'); } catch(e){ return; }
+  $('#semSel').innerHTML = semesters.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
+  if (S.last_sem && semesters.some(s=>s.id===S.last_sem)) $('#semSel').value = S.last_sem;
+  renderTypes(); loadSubjects();
+}
+$('#semSel').onchange = loadSubjects;
+async function loadSubjects(){
+  $('#subBody').innerHTML = '<tr><td colspan="6" class="empty">Loading subjects…</td></tr>';
+  subjects = await api('subjects?sem=' + $('#semSel').value);
+  $('#subBody').innerHTML = subjects.map(s => `<tr class="subj" data-sid="${s.id}">
+    <td><input type="checkbox" class="subChk" value="${s.id}" checked></td>
+    <td>${esc(s.code)}</td><td>${esc(s.title)}</td>
+    <td>${s.indexed || '<span class="muted">–</span>'}</td>
+    <td>${s.downloaded ? `<span class="ok">${s.downloaded}</span>` : '<span class="muted">–</span>'}</td>
+    <td><button class="btn small" data-view="${s.id}">View files</button></td></tr>`).join('') || '<tr><td colspan="6" class="empty">No subjects.</td></tr>';
+  $('#allSubs').checked = true;
+}
+$('#allSubs').onchange = e => document.querySelectorAll('.subChk').forEach(c => c.checked = e.target.checked);
+function picked(){ const ids = new Set([...document.querySelectorAll('.subChk:checked')].map(c=>c.value)); return subjects.filter(s=>ids.has(s.id)); }
+async function startScan(download){
+  const subs = picked(); if (!subs.length) return toast('Tick at least one subject');
+  if (!types.size) return toast('Pick at least one file type');
+  const sem = semesters.find(s => s.id === $('#semSel').value);
+  const r = await api('scan', {sem_id:sem.id, sem_name:sem.name, subjects:subs, types:[...types], download});
+  if (!r.ok) return toast(r.message);
+  pollJob();
+}
+$('#scanDl').onclick = () => startScan(true);
+$('#scanOnly').onclick = () => startScan(false);
+$('#openRoot').onclick = () => api('open', {});
+$('#subBody').onclick = e => { const v = e.target.closest('[data-view]'); if (v) viewMaterials(v.dataset.view); };
+
+function matTable(rows, showSubject){
+  if (!rows.length) return '<div class="empty">No files listed yet. Use “Just list the files” or “Download everything” above.</div>';
+  const byUnit = {};
+  rows.forEach(r => { const k = (showSubject ? r.subject + ' › ' : '') + r.unit; (byUnit[k] ||= []).push(r); });
+  return Object.entries(byUnit).map(([u, rs]) => `<div class="unit"><h4>${esc(u)}</h4><table>
+    ${rs.map(r => `<tr><td style="width:44px" class="muted">${r.class_no !== '0' ? esc(r.class_no) : ''}</td>
+      <td>${esc(r.title)}${r.title !== r.class_title ? `<div class="meta">${esc(r.class_title)}</div>` : ''}</td>
+      <td style="width:120px"><span class="chip" style="cursor:default">${esc(r.ctype)}</span></td>
+      <td style="width:210px;text-align:right">${r.downloaded
+        ? `<button class="btn small" data-open="${esc(r.doc_id)}">Open</button> <button class="btn small" data-folder="${esc(r.doc_id)}">Folder</button>`
+        : `<button class="btn small primary" data-dl="${esc(r.doc_id)}">Download</button>`}</td></tr>`).join('')}
+  </table></div>`).join('');
+}
+async function viewMaterials(sid){
+  const s = subjects.find(x => x.id === sid);
+  const rows = await api('materials?subject_id=' + sid);
+  $('#matView').innerHTML = `<div class="card"><div class="row"><h3 style="margin:0">${esc(s.code)} · ${esc(s.title)}</h3>
+    <span class="muted">${rows.length} files</span>
+    <button class="btn small" style="margin-left:auto" data-dlall="${sid}">Download all missing</button></div>${matTable(rows)}</div>`;
+  $('#matView').scrollIntoView({behavior:'smooth'});
+}
+document.addEventListener('click', async e => {
+  const t = e.target;
+  if (t.dataset.dl) { const r = await api('download', {doc_ids:[t.dataset.dl]}); if (!r.ok) toast(r.message); else pollJob(); }
+  if (t.dataset.dlall) { const r = await api('download', {subject_id:t.dataset.dlall}); if (!r.ok) toast(r.message); else { toast(r.count + ' files queued'); pollJob(); } }
+  if (t.dataset.open) api('open', {doc_id:t.dataset.open});
+  if (t.dataset.folder) api('open', {doc_id:t.dataset.folder, folder:true});
+});
+
+// ---------- job progress
+function showJob(j){
+  const p = $('#prog');
+  const recent = j.finished_at && (Date.now()/1000 - j.finished_at < 8);
+  p.style.display = (j.running || recent) ? 'block' : 'none';
+  $('#progTitle').textContent = j.running ? (j.kind === 'scan' ? 'Finding files…' : 'Downloading…') : 'Done';
+  $('#progMsg').textContent = j.message + (j.errors.length ? `  ·  ${j.errors.length} problem(s): ${j.errors.slice(-1)[0]}` : '');
+  $('#progNum').textContent = j.total ? `${j.done} / ${j.total}` : '';
+  $('#progBar').style.width = j.total ? (100 * j.done / j.total) + '%' : (j.running ? '5%' : '100%');
+}
+let polling = false;
+async function pollJob(){
+  if (polling) return; polling = true;
+  while (true) {
+    const j = await api('job'); showJob(j);
+    if (!j.running) { polling = false; if ($('#semSel').value) loadSubjects(); const v = $('#matView [data-dlall]'); if (v) viewMaterials(v.dataset.dlall); setTimeout(()=>showJob(j), 8500); return; }
+    await new Promise(r => setTimeout(r, 1000));
+  }
+}
+
+// ---------- search
+let sT;
+$('#allQ').oninput = () => { clearTimeout(sT); sT = setTimeout(async () => {
+  const q = $('#allQ').value.trim();
+  if (q.length < 2) { $('#searchOut').innerHTML = ''; return; }
+  const [a, m] = await Promise.all([api('announcements?q=' + encodeURIComponent(q)), api('materials?q=' + encodeURIComponent(q))]);
+  $('#searchOut').innerHTML = `<h3>Announcements (${a.length})</h3>${a.slice(0,30).map(annCard).join('') || '<div class="muted">None</div>'}
+    <h3 style="margin-top:24px">Course files (${m.length})</h3><div class="card">${matTable(m.slice(0,200), true)}</div>`;
+}, 250); };
+
+// ---------- settings
+async function loadSettings(){
+  const s = S.settings;
+  $('#setDir').value = s.download_dir; $('#setMin').value = s.check_minutes; $('#setKw').value = s.watch_keywords;
+  $('#setNotify').checked = s.notify; $('#setAlive').checked = s.keep_alive; $('#setAuto').checked = s.auto_download_announcement_files;
+  $('#setStartup').checked = (await api('startup')).enabled;
+  $('#setAbsent').checked = s.absent_alerts; $('#setBridgeAl').checked = s.bridge_alerts;
+  $('#setGap').value = s.bridge_gap; $('#setStudy').value = s.study_days; $('#setBands').value = s.grade_bands; $('#setLab').value = s.default_lab_marks;
+}
+$('#saveSet').onclick = async () => {
+  await api('settings', {download_dir:$('#setDir').value, check_minutes:+$('#setMin').value, watch_keywords:$('#setKw').value,
+    notify:$('#setNotify').checked, keep_alive:$('#setAlive').checked, auto_download_announcement_files:$('#setAuto').checked,
+    bridge_alerts:$('#setBridgeAl').checked, absent_alerts:$('#setAbsent').checked,
+    bridge_gap:+$('#setGap').value, study_days:+$('#setStudy').value, grade_bands:$('#setBands').value, default_lab_marks:+$('#setLab').value});
+  ATT = null; GR = null;
+  await api('startup', {enabled:$('#setStartup').checked});
+  await refreshStatus(); toast('Settings saved');
+};
+$('#testNotify').onclick = () => api('test-notification', {});
+$('#forget').onclick = async () => {
+  if (!confirm('Sign out and remove your PESU Hub data (attendance, marks, bunk plan, forms, saved passwords) from this PC?
+
+Downloaded files in your downloads folder are kept.')) return;
+  await api('logout', {});
+  location.reload();  // start completely fresh, with nothing from the old account left in the page
+};
+
+// ---------- attendance + bunk planner
+let ATT = null, calMonth = null, selDay = null;
+const DONE_LINES = ["ur done buddy 💀", "ur done buddy 💀 time to live in class", "ur done buddy 💀 no more bunks for u"];
+const fmtPct = x => (x == null ? 'NA' : (Math.round(x * 10) / 10) + '%');
+const ymd = d => d.toISOString().slice(0, 10);
+function statusText(s){
+  if (s.status === 'na') return '<span class="muted">No attendance recorded</span>';
+  if (s.status === 'done') return `<b class="s-done">${DONE_LINES[0]}</b>`;
+  if (s.status === 'danger') return `<b class="s-danger">⚠ Your bunk plan takes you below ${ATT.esa_min}%</b>`;
+  if (s.status === 'below_target') return `<b class="s-below_target">Below your ${ATT.target}% target</b>`;
+  return `<b class="s-safe">Safe ✓</b>`;
+}
+async function loadAttendance(refresh){
+  const sem = $('#attSem').value, target = $('#attTarget').value;
+  const q = new URLSearchParams(); if (sem) q.set('sem', sem);
+  const pv = new URLSearchParams(location.search).get('today'); if (pv) q.set('today', pv); if (target) q.set('target', target); if (refresh) q.set('refresh', '1');
+  if (!ATT) $('#attOverall').innerHTML = '<div class="empty">Loading attendance, timetable and calendar from PESU…</div>';
+  try { ATT = await api('attendance/plan?' + q); } catch(e){ $('#attOverall').innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  $('#attSem').innerHTML = ATT.semesters.map(s => `<option value="${s.id}" ${s.id === ATT.sem.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+  $('#attTarget').value = ATT.target; $('#attTargetVal').textContent = ATT.target + '%';
+  if (!calMonth) { const t = new Date(ATT.today); calMonth = new Date(t.getFullYear(), t.getMonth(), 1); }
+  const todayInfo = ATT.days.find(d => d.today);
+  $('#attHoliday').textContent = todayInfo && todayInfo.override === 'holiday' ? '↩ Undo "today is a holiday"' : '🏖 Today is a holiday';
+  $('#attHoliday').classList.toggle('hidden', !ATT.latest || ATT.classes_over);
+  renderAttendance();
+  refreshStatus();
+}
+function renderAttendance(){
+  const o = ATT.overall, t = ATT.target;
+  const done = ATT.subjects.filter(s => s.status === 'done');
+  let head = '';
+  if (o) {
+    const tail = ATT.classes_over
+      ? `<div class="line muted">Classes for ${esc(ATT.sem.name)} are over${ATT.term_end ? ' (last working day ' + new Date(ATT.term_end).toDateString() + ')' : ''}. This is your final attendance.</div>`
+      : `<div class="line">${o.remaining} classes left until ${new Date(ATT.term_end).toDateString()} · ${o.planned_bunks} bunks planned · finishing at <b>${fmtPct(o.projected)}</b> overall if you follow the plan</div>`;
+    head = `<div class="card"><div class="big"><div><div class="muted">Overall attendance</div><div class="pct s-${o.status}">${fmtPct(o.now)}</div></div>
+      <div class="line">${o.attended}/${o.total} classes attended</div></div>${tail}</div>`;
+  }
+  if (done.length) head += `<div class="done-banner">${DONE_LINES[1]}: ${done.map(s => esc(s.title)).join(', ')} ${done.length > 1 ? 'are' : 'is'} below ${ATT.esa_min}%.</div>`;
+  $('#attOverall').innerHTML = head;
+  $('#attSubjects').innerHTML = ATT.subjects.map(s => {
+    if (s.status === 'na') return `<div class="att"><h4>${esc(s.title)}</h4><div class="meta">${esc(s.code)}</div><div class="line">${statusText(s)}</div></div>`;
+    const color = 'bg-' + s.status, w = Math.min(100, s.now);
+    let advice;
+    if (s.status === 'done') advice = `Attend the next <b>${s.need_now}</b> classes in a row to get back to ${t}%.` + (ATT.classes_over ? '' : s.unreachable ? ` Even attending everything left, you'd finish at <b>${fmtPct(s.best_possible)}</b>. ${DONE_LINES[2]}` : '');
+    else if (ATT.classes_over || !s.remaining) advice = s.skip_now ? `You had room for <b>${s.skip_now}</b> more bunk${s.skip_now > 1 ? 's' : ''} and still stay at ${t}%.` : `You're right at the ${t}% line, with no bunks to spare.`;
+    else if (s.unreachable) advice = `Even attending every class left, you'd finish at <b>${fmtPct(s.best_possible)}</b>, below ${t}%.`;
+    else if (s.bunks_left >= 0) advice = `You can bunk <b>${s.bunks_left}</b> more of the remaining ${s.remaining} classes and still end at ${t}%.`;
+    else advice = `Your plan has <b>${-s.bunks_left}</b> bunks too many for ${t}%. Unmark some days.`;
+    return `<div class="att"><div class="row" style="justify-content:space-between"><h4>${esc(s.title)}</h4><span class="meta">${esc(s.code)}</span></div>
+      <div class="pct s-${s.status}">${fmtPct(s.now)}</div>
+      <div class="pbar"><i class="${color}" style="width:${w}%"></i><span class="mark" style="left:${t}%"></span></div>
+      <div class="line">${s.attended}/${s.total} attended · ${statusText(s)}</div>
+      <div class="line">${advice}</div>
+      ${!ATT.classes_over && s.remaining ? `<div class="line muted">${s.remaining} classes left (${s.per_week}/week) · ${s.planned_bunks} planned bunks · ends at ${fmtPct(s.projected)}</div>` : ''}
+    </div>`;
+  }).join('');
+  $('#attCalCard').classList.toggle('hidden', !ATT.latest || !ATT.days.length);
+  renderExtras();
+  renderCalendar();
+}
+function renderCalendar(){
+  const byDate = Object.fromEntries(ATT.days.map(d => [d.date, d]));
+  const y = calMonth.getFullYear(), m = calMonth.getMonth();
+  $('#calTitle').textContent = calMonth.toLocaleString(undefined, {month:'long', year:'numeric'});
+  const first = new Date(Date.UTC(y, m, 1)), startPad = (first.getUTCDay() + 6) % 7, nDays = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  let html = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d => `<div class="hd">${d}</div>`).join('');
+  for (let i = 0; i < startPad; i++) html += '<div class="d out"></div>';
+  for (let n = 1; n <= nDays; n++) {
+    const key = ymd(new Date(Date.UTC(y, m, n))), d = byDate[key];
+    if (!d) { html += `<div class="d past"><span class="n">${n}</span></div>`; continue; }
+    const bunked = d.classes.filter(c => c.bunk).length;
+    const cls = [d.kind, d.past ? 'past' : '', d.today ? 'today' : '', d.override ? 'mine' : '', bunked ? 'bunk' : '', key === selDay ? 'sel' : ''].join(' ');
+    const lbl = d.kind === 'class' ? (bunked ? `Bunk ${bunked}/${d.classes.length}` : `${d.classes.length} classes`) + (d.label && !bunked ? ' · ' + d.label : '') : d.label;
+    html += `<div class="d ${cls}" data-day="${key}" title="${esc([lbl, ...d.events].join(' · '))}"><span class="n">${n}</span><span class="lb">${esc(lbl)}</span></div>`;
+  }
+  $('#cal').innerHTML = html;
+  renderDayPanel();
+}
+function renderDayPanel(){
+  const d = selDay && ATT.days.find(x => x.date === selDay);
+  if (!d) { $('#dayPanel').innerHTML = ''; return; }
+  const when = new Date(d.date).toDateString();
+  const classes = d.classes.length ? `<table>${d.classes.map(c => `<tr><td style="width:28px"><input type="checkbox" class="bk" value="${c.subject_id}" ${c.bunk ? 'checked' : ''} ${d.past ? 'disabled' : ''}></td>
+      <td style="width:110px" class="muted">${esc(c.start)}–${esc(c.end)}</td><td>${esc(c.title)}</td><td class="meta">${esc(c.code)}</td></tr>`).join('')}</table>` : '';
+  $('#dayPanel').innerHTML = `<div class="card"><div class="row"><b>${when}</b><span class="muted">${esc(d.label || '')}</span>${d.events.length ? `<span class="chip" style="cursor:default">${esc(d.events.join(', '))}</span>` : ''}</div>
+    ${d.past ? '<p class="muted">This day is over. PESU attendance already includes what happened.</p>' : `
+    ${classes ? '<p class="muted" style="margin:8px 0 4px">Tick the classes you plan to bunk:</p>' + classes : '<p class="muted">No classes scheduled.</p>'}
+    <div class="row" style="margin-top:10px">
+      ${d.classes.length ? `<button class="btn primary small" data-act="bunk-sel">Save bunk plan</button><button class="btn small" data-act="bunk-all">Bunk the whole day</button>` : ''}
+      ${d.kind !== 'holiday' ? `<button class="btn small" data-act="holiday">Mark as holiday</button>` : ''}
+      ${d.kind !== 'class' && d.override !== 'class' ? `<button class="btn small" data-act="class">Classes will happen</button>` : ''}
+      ${d.override ? `<button class="btn small" data-act="clear">Clear my mark</button>` : ''}
+    </div>`}</div>`;
+}
+async function setDay(date, kind, subjects){
+  await api('attendance/day', {date, kind, subjects: subjects || []});
+  await loadAttendance();
+}
+$('#cal').onclick = e => { const c = e.target.closest('[data-day]'); if (!c) return; selDay = c.dataset.day; renderCalendar(); };
+$('#dayPanel').onclick = async e => {
+  const a = e.target.dataset.act; if (!a) return;
+  const d = ATT.days.find(x => x.date === selDay);
+  if (a === 'bunk-sel') { const ids = [...document.querySelectorAll('#dayPanel .bk:checked')].map(c => c.value);
+    const all = new Set(d.classes.map(c => c.subject_id));
+    await setDay(selDay, ids.length ? 'bunk' : null, ids.length && new Set(ids).size < all.size ? [...new Set(ids)] : []); toast(ids.length ? 'Bunk plan saved' : 'Bunk plan cleared'); }
+  if (a === 'bunk-all') { await setDay(selDay, 'bunk', []); toast('Whole day marked as bunk'); }
+  if (a === 'holiday') { await setDay(selDay, 'holiday'); toast('Marked as holiday'); }
+  if (a === 'class') { await setDay(selDay, 'class'); toast('Marked: classes will happen'); }
+  if (a === 'clear') { await setDay(selDay, null); toast('Cleared'); }
+};
+$('#calPrev').onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); renderCalendar(); };
+$('#calNext').onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); renderCalendar(); };
+$('#attSem').onchange = () => { calMonth = null; selDay = null; loadAttendance(); };
+$('#attTarget').oninput = () => { $('#attTargetVal').textContent = $('#attTarget').value + '%'; };
+$('#attTarget').onchange = async () => { await api('settings', {target_attendance: +$('#attTarget').value}); loadAttendance(); };
+$('#attRefresh').onclick = () => { loadAttendance(true).then(() => toast('Updated from PESU Academy')); };
+$('#attHoliday').onclick = async () => {
+  const t = ATT.days.find(d => d.today); if (!t) return;
+  await setDay(t.date, t.override === 'holiday' ? null : 'holiday');
+  toast(t.override === 'holiday' ? 'Today is a normal day again' : 'Enjoy the holiday 🏖');
+};
+
+// ---------- attendance extras: countdown, bridge bunks, study week
+const dayDiff = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000);
+const niceDate = s => new Date(s).toLocaleDateString(undefined, {weekday:'short', day:'numeric', month:'short'});
+function renderExtras(){
+  const show = ATT.latest && !ATT.classes_over;
+  // countdown chips
+  const up = (ATT.upcoming || []).map(e => { const n = dayDiff(ATT.today, e.date);
+    return `<span class="chip" style="cursor:default">${e.holiday ? '🏖' : /LWD/.test(e.name) ? '🏁' : '📝'} ${esc(e.name)}: ${n === 0 ? '<b>today</b>' : n === 1 ? '<b>tomorrow</b>' : `in <b>${n}</b> days`}</span>`; }).join('');
+  $('#attUpcoming').innerHTML = up && ATT.latest ? `<div class="chips">${up}</div>` : '';
+  // bridges
+  const br = ATT.bridges || [], w = ATT.bridges_whatif;
+  if (!show) { $('#attBridges').innerHTML = ''; $('#attStudy').innerHTML = ''; return; }
+  let h = `<div class="card"><div class="row"><b style="font-size:15px">🌉 Bridge bunks</b><span class="muted">Bunk a day or two stuck between holidays and get a long break</span></div>`;
+  if (!br.length) h += `<p class="muted">No bridge bunks left this semester.</p>`;
+  else {
+    const planned = br.filter(b => b.planned).length;
+    const ones = br.filter(b => b.bunk_days === 1).length, twos = br.length - ones;
+    h += `<p><b>${br.length}</b> bridge bunk${br.length > 1 ? 's' : ''} this semester: <span class="bb one">${ones} × bunk 1 day</span> <span class="bb two">${twos} × bunk 2 days</span>${planned ? ` · ${planned} already planned` : ''}</p>` +
+      br.map((b, i) => `<div class="bridge ${b.bunk_days === 1 ? 'one' : 'two'}"><span class="bb ${b.bunk_days === 1 ? 'one' : 'two'}">${b.bunk_days === 1 ? 'Bunk 1 day' : 'Bunk 2 days'}</span>
+        <div style="flex:1"><div><b>Bunk ${b.dates.map(niceDate).join(' + ')}</b> → <b>${b.break_days} days off in a row</b></div>
+        <div class="meta">${esc(b.sentence || '')} · ${b.classes} classes missed</div></div>
+        <div>${b.planned ? `<span class="pill done">planned</span> <button class="btn small" data-brx="${i}">Remove</button>` : `<button class="btn small primary" data-br="${i}">Plan it</button>`}</div></div>`).join('');
+    if (w && w.overall) {
+      const o = w.overall;
+      h += `<p style="margin-top:10px">If you bunk <b>all</b> of them, you'd finish at <b class="s-${o.status}">${fmtPct(o.projected)}</b> overall. ` +
+        (o.possible ? `To stay at ${ATT.target}%, attend at least <b>${o.recommended ?? 0}%</b> of your other classes.` : `<b class="s-done">That's not possible at ${ATT.target}%. ${DONE_LINES[0]}</b>`) + `</p>
+        <table><tr><th>Subject</th><th>Extra bunks</th><th>Ends at</th><th>Attend at least</th></tr>` +
+        w.subjects.map(s => `<tr><td>${esc(s.title)}</td><td>${s.extra_bunks}</td><td class="s-${s.status}">${fmtPct(s.projected)}</td>
+          <td>${s.possible ? `${s.must_attend} of ${s.other_classes} other classes (<b>${s.recommended ?? 0}%</b>)` : `<b class="s-done">can't. ${DONE_LINES[0]}</b>`}</td></tr>`).join('') + '</table>';
+      if (br.some(b => !b.planned)) h += `<div class="row" style="margin-top:8px"><button class="btn primary" id="planAllBridges">Plan all bridge bunks</button></div>`;
+    }
+  }
+  $('#attBridges').innerHTML = h + '</div>';
+  // study week
+  const sd = ATT.study_days || [], sw = ATT.study_whatif;
+  let s = `<div class="card"><div class="row"><b style="font-size:15px">📚 Study week</b><span class="muted">Take the last ${sd.length} class days off to study (change in Settings)</span></div>`;
+  if (!sd.length || !sw) s += `<p class="muted">No class days left to keep free.</p>`;
+  else {
+    const allPlanned = sd.every(d => (ATT.days.find(x => x.date === d) || {}).override === 'bunk');
+    s += `<p>${niceDate(sd[0])} – ${niceDate(sd[sd.length - 1])}: ` + (sw.all_possible
+      ? `<b class="s-safe">You can afford it ✓</b> You'd finish at ${fmtPct(sw.overall.projected)} overall.`
+      : `<b class="s-done">Not affordable in ${sw.subjects.filter(x => !x.possible).map(x => esc(x.title)).join(', ')}.</b> ${DONE_LINES[0]}`) + `</p>
+      <table><tr><th>Subject</th><th>Classes skipped</th><th>Ends at</th><th>Before then, attend</th></tr>` +
+      sw.subjects.map(x => `<tr><td>${esc(x.title)}</td><td>${x.extra_bunks}</td><td class="s-${x.status}">${fmtPct(x.projected)}</td>
+        <td>${x.possible ? `${x.must_attend} of ${x.other_classes} (<b>${x.recommended ?? 0}%</b>)` : '<b class="s-done">not enough classes</b>'}</td></tr>`).join('') + `</table>
+      <div class="row" style="margin-top:8px">${allPlanned ? `<span class="pill done">planned</span><button class="btn small" id="unplanStudy">Remove study week</button>` : `<button class="btn primary" id="planStudy">Plan study week</button>`}</div>`;
+  }
+  $('#attStudy').innerHTML = s + '</div>';
+}
+document.addEventListener('click', async e => {
+  const t = e.target; if (!ATT) return;
+  const setDays = async (dates, kind, msg) => { await api('attendance/days', {dates, kind}); await loadAttendance(); toast(msg); };
+  if (t.dataset.br) await setDays(ATT.bridges[+t.dataset.br].dates, 'bunk', 'Bridge bunk planned 🌉');
+  if (t.dataset.brx) await setDays(ATT.bridges[+t.dataset.brx].dates, null, 'Removed');
+  if (t.id === 'planAllBridges') await setDays(ATT.bridges.flatMap(b => b.dates), 'bunk', 'All bridge bunks planned 🌉');
+  if (t.id === 'planStudy') await setDays(ATT.study_days, 'bunk', 'Study week planned 📚');
+  if (t.id === 'unplanStudy') await setDays(ATT.study_days, null, 'Study week removed');
+});
+
+// ---------- grades: SGPA / CGPA
+let GR = null, WI = {};
+const GP = {S:10, A:9, B:8, C:7, D:6, E:5, F:0};
+const r2 = x => Math.round(x * 100) / 100;
+function gradeFor(p){ for (const [g, c] of GR.bands) if (p >= c - 1e-9) return g; return 'F'; }
+function esaNeeded(fi, credits, lab){ const o = {};
+  for (const [g, c] of GR.bands) { let n = credits >= 5 ? (c * 1.2 - fi - (lab || 0)) * 2 : (c - fi) * 2; n = Math.max(0, n); o[g] = n <= 100 ? Math.round(n * 10) / 10 : null; } return o; }
+async function loadGrades(refresh){
+  $('#gpaTop').innerHTML = '<div class="empty">Loading your results from PESU…</div>';
+  try { GR = await api('grades' + (refresh ? '?refresh=1' : '')); } catch(e){ $('#gpaTop').innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  WI = GR.whatif || {};
+  renderGrades();
+}
+$('#gradesRefresh').onclick = () => loadGrades(true);
+function pastSems(){ return GR.semesters.filter(s => s.results && s.results.sgpa != null).slice().reverse(); }
+function renderGrades(){
+  const past = pastSems();
+  const credits = past.reduce((a, s) => a + (s.results.credits_taken || 0), 0);
+  const cgpa = past.length ? (past[past.length - 1].results.cgpa ?? r2(past.reduce((a, s) => a + s.results.sgpa * s.results.credits_taken, 0) / credits)) : null;
+  const max = 10;
+  $('#gpaTop').innerHTML = `<div class="card"><div class="gpa-big"><div><div class="muted">CGPA</div><div class="pct">${cgpa ?? '–'}</div></div>
+    <div class="line">${past.length} semester${past.length !== 1 ? 's' : ''} · ${credits} credits</div></div>
+    <div class="sembars">${past.map(s => `<div><b style="color:var(--ink)">${s.results.sgpa}</b><i style="height:${Math.max(4, 80 * s.results.sgpa / max)}px"></i>${esc(s.name)}</div>`).join('')}</div></div>`;
+  // what-if for the current semester
+  const cur = GR.semesters.find(s => s.current && (!s.results || s.results.sgpa == null));
+  const subs = cur && cur.results ? cur.results.subjects : [];
+  let sg = null;
+  if (!cur) $('#whatIfCard').innerHTML = '<b>This semester</b><p class="muted">Your latest semester already has final results.</p>';
+  else if (!subs.length) $('#whatIfCard').innerHTML = `<b>${esc(cur.name)} what-if</b><p class="muted">PESU hasn't listed this semester's subjects in Results yet.</p>`;
+  else {
+    let num = 0, den = 0;
+    const rows = subs.map(x => {
+      const k = x.code + '|' + x.name, w = WI[k] || {};
+      const m = x.marks || {};
+      const isa1 = w.isa1 ?? (m['ISA 1'] && m['ISA 1'].got), isa2 = w.isa2 ?? (m['ISA 2'] && m['ISA 2'].got != null ? m['ISA 2'].got : null);
+      const asg = w.asg ?? (m['ASSIGNMENT'] && m['ASSIGNMENT'].got);
+      const cr = +(w.credits ?? x.credits ?? 4), lab = w.lab ?? GR.default_lab;
+      const fi = (isa1 != null || isa2 != null) ? (+isa1 || 0) / 2 + (+isa2 || 0) / 2 + (+asg || 0) : null;
+      const need = fi != null ? esaNeeded(fi, cr, +lab) : {};
+      const grade = w.grade || (w.esa != null && fi != null ? gradeFor(cr >= 5 ? (fi + w.esa / 2 + (+lab || 0)) / 1.2 : fi + w.esa / 2) : 'B');
+      if (cr) { num += cr * GP[grade]; den += cr; }
+      const inp = (f, v, max, ph) => `<input type="number" step="0.5" min="0" max="${max}" data-wi="${esc(k)}" data-f="${f}" value="${v ?? ''}" placeholder="${ph || ''}">`;
+      return `<tr><td>${esc(x.name)}<div class="meta">${esc(x.code)}</div></td>
+        <td>${inp('credits', cr, 6)}</td><td>${inp('isa1', isa1, 40, '/40')}</td><td>${inp('isa2', isa2, 40, '/40')}</td><td>${inp('asg', asg, 10, '/10')}</td>
+        <td>${cr >= 5 ? `<label class="labbox" title="5-credit courses include lab marks (/20). PESU doesn't show them, so enter your guess.">🧪 <input type="number" step="0.5" min="0" max="20" data-wi="${esc(k)}" data-f="lab" value="${lab ?? ''}"><small>/20</small></label>` : '<span class="muted">–</span>'}</td>
+        <td><b>${fi != null ? Math.round(fi * 10) / 10 : '–'}</b><span class="muted">/50</span></td>
+        <td class="need">${Object.entries(need).map(([g, n]) => `<span class="${n == null ? 'no' : ''}" data-pick="${esc(k)}" data-g="${g}" style="cursor:pointer" title="ESA marks needed for ${g}">${g}: ${n == null ? '✗' : n}</span>`).join('')}</td>
+        <td><select data-wi="${esc(k)}" data-f="grade">${Object.keys(GP).map(g => `<option ${g === grade ? 'selected' : ''}>${g}</option>`).join('')}</select></td></tr>`;
+    }).join('');
+    sg = den ? r2(num / den) : null;
+    const newC = sg != null && cgpa != null ? r2((cgpa * credits + sg * den) / (credits + den)) : sg;
+    GR._proj = {sg, newC, den, credits, cgpa};
+    $('#whatIfCard').innerHTML = `<div class="row"><b style="font-size:15px">${esc(cur.name)} what-if</b><span class="muted">Fill in expected marks; the chips show the ESA marks (/100) you need for each grade. Click a chip to pick that grade.</span></div>
+      <div class="gpa-big" style="margin:10px 0"><div><div class="muted">Expected SGPA</div><div class="pct">${sg ?? '–'}</div></div><div><div class="muted">CGPA after this sem</div><div class="pct" style="font-size:30px">${newC ?? '–'}</div></div></div>
+      ${subs.some(x => +((WI[x.code + '|' + x.name] || {}).credits ?? x.credits ?? 4) >= 5) ? `<div class="labnote">🧪 <b>Lab marks matter!</b> 5-credit subjects are graded out of 120 (ISA 50 + ESA 50 + <b>Lab 20</b>), then scaled to 100. PESU doesn't show lab marks, so <b>enter your expected lab marks in the orange boxes</b>.</div>` : `<div class="labnote">🧪 Got a lab course? Set its <b>Credits to 5</b> and an orange <b>Lab /20</b> box appears. Lab marks change your grade!</div>`}
+      <div style="overflow-x:auto"><table class="wi"><tr><th>Subject</th><th>Credits</th><th>ISA 1</th><th>ISA 2</th><th>Assign.</th><th>Lab (5 cr)</th><th>Final ISA</th><th>ESA needed for</th><th>Expected</th></tr>${rows}</table></div>`;
+  }
+  // goal
+  const g = WI._goal || {}, P = GR._proj || {sg: null, newC: cgpa, den: 0, credits, cgpa};
+  const baseC = P.newC ?? cgpa, baseCr = credits + (P.den || 0), next = +(g.next || P.den || 24), tgt = +(g.target || (baseC ? Math.min(10, Math.ceil(baseC + 0.5)) : 8));
+  const need = baseC != null ? r2((tgt * (baseCr + next) - baseC * baseCr) / next) : null;
+  $('#goalCard').innerHTML = `<b style="font-size:15px">🎯 CGPA goal</b><div class="row" style="margin-top:8px">I want a CGPA of <input type="number" step="0.1" min="0" max="10" id="goalT" value="${tgt}" style="width:80px">
+    next semester has <input type="number" id="goalN" min="1" max="40" value="${next}" style="width:70px"> credits</div>
+    <p>${need == null ? '' : need > 10 ? `Not possible in one semester (you'd need ${need}). Aim lower or plan for two semesters.` : need <= 0 ? 'You are already above that ✓' : `You need an SGPA of <b>${need}</b> next semester${P.sg != null ? ' (assuming this semester goes as above)' : ''}.`}</p>`;
+  // past semesters
+  $('#pastSems').innerHTML = GR.semesters.filter(s => s.results && s.results.sgpa != null).map(s => `<details class="card"><summary><b>${esc(s.name)}</b> · SGPA <b>${s.results.sgpa}</b> · CGPA ${s.results.cgpa ?? '–'} · ${s.results.credits_earned}/${s.results.credits_taken} credits</summary>
+    <table style="margin-top:8px"><tr><th>Subject</th><th>Credits</th><th>ISA 1</th><th>ISA 2</th><th>Final ISA</th><th>Grade</th></tr>${s.results.subjects.map(x => `<tr><td>${esc(x.name)}<div class="meta">${esc(x.code)}</div></td>
+      <td>${x.credits ?? '–'}</td><td>${(x.marks['ISA 1'] || {}).got ?? '–'}</td><td>${(x.marks['ISA 2'] || {}).got ?? '–'}</td><td>${(x.marks['FINAL ISA'] || {}).got ?? '–'}</td>
+      <td><b class="${x.grade === 'F' ? 's-done' : ''}">${esc(x.grade || '–')}</b></td></tr>`).join('')}</table></details>`).join('');
+}
+let wiT;
+function saveWI(){ clearTimeout(wiT); wiT = setTimeout(() => api('grades/whatif', WI), 400); }
+$('#tab-grades').addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.wi) { const w = WI[t.dataset.wi] ||= {}; w[t.dataset.f] = t.tagName === 'SELECT' ? t.value : (t.value === '' ? null : +t.value); saveWI(); renderGrades(); }
+  if (t.id === 'goalT' || t.id === 'goalN') { WI._goal = {target: +$('#goalT').value, next: +$('#goalN').value}; saveWI(); renderGrades(); }
+});
+$('#tab-grades').addEventListener('click', e => { const c = e.target.closest('[data-pick]'); if (!c || c.classList.contains('no')) return;
+  (WI[c.dataset.pick] ||= {}).grade = c.dataset.g; saveWI(); renderGrades(); });
+
+// ---------- Gmail forms
+let FORMS = null;
+async function loadForms(){
+  try { FORMS = await api('gmail'); } catch(e){ return; }
+  const pend = FORMS.forms.filter(f => f.status === 'pending').length;
+  $('#formBadge').textContent = pend; $('#formBadge').classList.toggle('hidden', !pend);
+  if (!$('#tab-forms').classList.contains('hidden')) renderForms();
+}
+function renderForms(){
+  const F = FORMS;
+  if (!F.connected) {
+    $('#formsBody').innerHTML = `<div class="needpw">⚠️ <b>This feature needs a Gmail APP PASSWORD</b>, a special 16-letter code from Google, <u>not</u> your normal Gmail password. Without it, Forms won't work. Read the orange box below to see how to get one in 2 minutes. 👇</div>
+      <div class="card"><b style="font-size:16px">📬 Track Google Forms from your Gmail (optional)</b>
+      <p>PESU Hub can look through your PESU mail for Google Forms about <b>your subjects</b> (assignments, quizzes, submissions) and show which ones you still need to fill, with time left before the deadline. Club and event forms are ignored. When Google sends a "Thanks for filling out…" receipt, the form is ticked off automatically.</p>
+      <div class="apppw">
+        <h3>🔑 You need a Gmail "App Password" (16 letters)</h3>
+        <div class="bigtxt">An <b>App Password</b> is a special password Google makes for <b>one app only</b>. It looks like <code>abcd efgh ijkl mnop</code>.
+        PESU Hub uses it <b>instead of your real Gmail password</b>.</div>
+        <p class="bigtxt" style="margin:10px 0 4px"><b>Why an app password?</b></p>
+        <ul class="bigtxt" style="margin-top:0">
+          <li><b>Your real password stays secret.</b> PESU Hub never sees it.</li>
+          <li><b>Google requires it.</b> Apps can't log in to Gmail with your normal password anymore.</li>
+          <li><b>You can cancel it anytime</b> from your Google account. PESU Hub loses access instantly, and your real password doesn't change.</li>
+          <li><b>It's stored safely</b> in Windows Credential Manager on this PC, and only used to <b>read</b> mail. PESU Hub can't send or delete anything.</li>
+        </ul>
+        <p class="bigtxt" style="margin:10px 0 4px"><b>How to get it (2 minutes):</b></p>
+        <ol class="bigtxt" style="margin-top:0">
+          <li>Use the Gmail account where your PESU mail arrives. (College accounts may block app passwords; if so, use the Gmail they forward to.)</li>
+          <li>Turn on <b>2-Step Verification</b> at <a href="https://myaccount.google.com/security" target="_blank" rel="noopener noreferrer">myaccount.google.com/security</a>.</li>
+          <li>Open <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">myaccount.google.com/apppasswords</a>, type <b>PESU Hub</b> and click <b>Create</b>.</li>
+          <li><b>Copy the 16 letters</b> from the yellow box (Google shows them only once) and paste them below.</li>
+        </ol>
+      </div>
+      <p>🔒 <b>Only subject Google Forms are tracked</b>, and only from PESU mail (emails that mention "pesu" or come from a pes.edu address). Club mail, newsletters and everything else are ignored, and receipts are looked up by the exact form ID, so your other mail is never opened.</p>
+      <div class="row"><input type="text" id="gAddr" placeholder="you@gmail.com" value="${esc(F.address || '')}" style="width:240px">
+        <input type="password" id="gPw" placeholder="16-letter app password (not your Gmail password)" style="width:300px;border:2px solid var(--brand-2)"><button class="btn primary" id="gConnect">Connect Gmail</button></div>
+      <div class="err" id="gErr">${esc(F.error || '')}</div>
+      <p class="muted" style="font-size:12.5px">Note: Google only sends a receipt if the form owner turned on "send responders a copy" (or you ticked "Send me a copy"). Forms without one stay "not confirmed" until you tick them yourself.</p></div>`;
+    return;
+  }
+  const row = f => `<div class="card"><div class="form-row"><span class="pill ${f.status}">${f.status === 'submitted' ? 'submitted ✓' : f.status === 'done' ? 'done ✓' : f.status === 'hidden' ? 'hidden' : 'not confirmed'}</span>
+      <div style="flex:1"><span class="subjtag">${esc(f.subject_title)}</span> <b>${esc(f.subject)}</b>${f.days_left != null && f.status === 'pending' ? ` <span class="due ${f.days_left <= 1 ? 'hot' : ''}">${dueText(f.days_left)}</span>` : ''}<div class="meta">${esc(f.from)} · ${f.date ? new Date(f.date).toLocaleString() : ''}${f.deadline ? ` · <b style="color:var(--warn)">deadline: ${esc(f.deadline)}</b>` : ''}</div>
+      <div class="meta" style="margin-top:4px">${esc(f.snippet.slice(0, 200))}</div></div>
+      <div class="row" style="flex-wrap:nowrap"><a class="btn small primary" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none" data-open-form="${esc(f.key)}" data-title="${esc(f.subject)}">Open form</a>
+      ${f.status === 'pending' ? `<button class="btn small" data-fm="${esc(f.key)}" data-s="done">Mark done</button><button class="btn small" data-fm="${esc(f.key)}" data-s="hidden">Hide</button>` : f.status !== 'submitted' ? `<button class="btn small" data-fm="${esc(f.key)}" data-s="pending">Undo</button>` : ''}</div></div></div>`;
+  const vis = F.forms;
+  const pend = vis.filter(f => f.status === 'pending'), doneL = vis.filter(f => f.status === 'submitted' || f.status === 'done');
+  $('#formsBody').innerHTML = `<div class="row"><b style="font-size:16px">📬 Subject forms from ${esc(F.address)}</b><span class="muted">${F.scanned_at ? 'checked ' + new Date(F.scanned_at).toLocaleString() : ''}${F.scanning ? ' · checking…' : ''}</span>
+      <button class="btn small" id="gRefresh" style="margin-left:auto">↻ Check mail now</button><button class="btn small" id="gDisc">Disconnect</button></div>
+    <div class="row muted" style="font-size:12.5px;margin-top:6px">🔒 Only Google Form links are tracked, in mail matching: <input type="text" id="gScope" value="${esc(F.scope)}" style="width:330px;font-size:12.5px;padding:4px 8px"><button class="btn small" id="gScopeSave">Save</button></div>
+    ${F.error ? `<div class="err">${esc(F.error)}</div>` : ''}
+    <p class="muted">Only forms for your subjects are shown. Club, fest and recruitment forms are ignored.</p>
+    <h3>To fill (${pend.length})</h3>${pend.map(row).join('') || '<div class="muted">Nothing pending 🎉</div>'}
+    <details style="margin-top:16px"><summary>Submitted / done (${doneL.length})</summary>${doneL.map(row).join('')}</details>`;
+}
+// When you come back from a form you opened here, ask once whether you submitted it.
+let OPENED = null;
+document.addEventListener('click', e => { const a = e.target.closest('[data-open-form]'); if (a && a.dataset.openForm) OPENED = {key: a.dataset.openForm, title: a.dataset.title, at: Date.now()}; });
+window.addEventListener('focus', () => {
+  if (!OPENED || Date.now() - OPENED.at < 4000) return;
+  const o = OPENED; OPENED = null;
+  const bar = document.createElement('div'); bar.className = 'askbar';
+  bar.innerHTML = `<b>Did you submit "${esc(o.title)}"?</b> <button class="btn small primary" data-ans="yes">Yes, submitted</button> <button class="btn small" data-ans="no">Not yet</button>`;
+  bar.onclick = async ev => { const a = ev.target.dataset.ans; if (!a) return; bar.remove();
+    if (a === 'yes') { await api('gmail/mark', {key: o.key, status: 'done'}); await loadForms(); toast('Marked as submitted ✓'); } };
+  document.body.appendChild(bar); setTimeout(() => bar.remove(), 60000);
+});
+$('#formsBody').addEventListener('click', async e => {
+  const t = e.target;
+  if (t.id === 'gConnect') { $('#gErr').textContent = 'Connecting to Gmail…';
+    try { const r = await api('gmail/connect', {address: $('#gAddr').value, app_password: $('#gPw').value}); toast('Gmail connected. Looking for forms…'); setTimeout(loadForms, 6000); await loadForms(); }
+    catch(err){ $('#gErr').textContent = err.message; } }
+  if (t.id === 'gRefresh') { t.disabled = true; const r = await api('gmail/refresh', {}); if (r.error) toast(r.error); await loadForms(); }
+  if (t.id === 'gScopeSave') { await api('settings', {gmail_scope: $('#gScope').value}); toast('Saved. Click "Check mail now" to rescan'); }
+  if (t.id === 'gDisc') { await api('gmail/disconnect', {}); await loadForms(); toast('Gmail disconnected and app password removed'); }
+  if (t.dataset.fm) { await api('gmail/mark', {key: t.dataset.fm, status: t.dataset.s}); await loadForms(); }
+});
+
+// ---------- home / welcome
+const WHATS_NEW = {version: '2.2', items: [
+  'Home shows subject assignments from your mail with time left before the deadline',
+  'Forms now only tracks forms for your subjects (no club or event forms), and asks "Did you submit it?" when you come back',
+  'Memes 🥤 because the syllabus is one Red Bull away',
+  'Grades tab: your SGPA and CGPA from PESU, a what-if calculator (with lab marks for 5-credit courses), and a CGPA goal planner',
+  'Bridge bunks: "bunk this 1 day" or "bunk these 2 days" to get a long break, plus the attendance you need to bunk them all',
+  'Study week: plan the last week off for studying and see if you can afford it',
+  'News filters: hide backlog notices, other programmes (MBA, LLB, BBA…), clubs and more, so you only see what you need',
+  'Absent-mark alerts, bridge-bunk alerts, exam countdown and a hall-ticket-is-out alert (all optional; notifications are off until you turn them on)',
+  'Forms tab: optional Gmail link that tracks only Google Forms from PESU mail that you still need to fill',
+]};
+const FEATURES = [
+  ['news', '📢 News & notices', 'Every PESU announcement. Hide what you don\'t need: backlogs, other programmes, clubs…', true],
+  ['attendance', '📊 Attendance & bunk planner', 'Per-subject attendance, "ur done buddy" warnings, how many classes you can still bunk, and a calendar planner.', true],
+  ['attendance', '🌉 Bridge bunks & study week', 'Bunk 1 or 2 days between holidays for a long break, and keep the last week free for studying.', true],
+  ['grades', '🎓 SGPA / CGPA', 'Results from PESU, what-if grades, ESA marks needed for each grade, and your CGPA goal.', true],
+  ['forms', '📬 Gmail forms <span class="pwtag">needs Gmail App Password</span>', 'Optional: find Google Form links in your mail and see which you still haven\'t filled.', true],
+  ['courses', '📁 Course files', 'Download every slide, note and question bank in one click, neatly sorted. Only new files next time.'],
+  ['search', '🔍 Search', 'One box searches every announcement and course file.'],
+  ['settings', '🔔 Alerts & auto-start', 'Optional notifications (off by default), absent alerts, start with Windows, stay signed in.', true],
+];
+function dueText(n){ return n < 0 ? 'deadline passed' : n === 0 ? '⏰ due TODAY' : n === 1 ? '⏰ 1 day left' : `${n} days left`; }
+async function loadHomeAssign(){
+  let r; try { r = await api('home/assignments'); } catch(e){ return; }
+  if (!r.items.length) { $('#homeAssign').innerHTML = r.connected ? '' : `<div class="card muted" style="margin-top:12px">📝 See your subject assignments and deadlines here: connect Gmail on the <a href="#" data-go="forms">Forms</a> tab. <b style="color:var(--bad)">⚠ You'll need a Gmail App Password</b> (not your normal password); the Forms tab shows how to get one.</div>`; return; }
+  $('#homeAssign').innerHTML = `<div class="card assign"><b style="font-size:16px">📝 Assignments to submit</b>` + r.items.map(a => `
+    <div class="assign-row"><span class="subjtag">${esc(a.subject_title)}</span><div style="flex:1"><b>${esc(a.subject)}</b>
+      <div class="meta">${a.due ? 'Deadline ' + new Date(a.due).toDateString() : 'No deadline mentioned in the mail'}</div></div>
+      ${a.days_left != null ? `<span class="due ${a.days_left <= 1 ? 'hot' : ''}">${dueText(a.days_left)}</span>` : ''}
+      <a class="btn small primary" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none" data-open-form="${esc(a.key)}" data-title="${esc(a.subject)}">Open form</a></div>`).join('') + '</div>';
+}
+async function loadHome(){
+  loadHomeAssign();
+  $('#heroName').textContent = S.display_name ? ', ' + S.display_name.split(' ')[0] : '';
+  const isNew = S.settings.seen_version !== S.version;
+  $('#whatsNew').innerHTML = isNew ? `<div class="whatsnew"><b>✨ New in PESU Hub ${esc(S.version)}</b><ul>${WHATS_NEW.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul><button class="btn small" id="gotIt">Got it</button></div>` : '';
+  $('#features').innerHTML = FEATURES.map(([tab, t, d, n]) => `<div class="feat" data-go="${tab}">${n && isNew ? '<span class="newtag">NEW</span>' : ''}<b>${t}</b><span>${d}</span></div>`).join('');
+  const stat = (tab, v, k) => `<div class="stat" data-go="${tab}"><div class="v">${v}</div><div class="k">${k}</div></div>`;
+  let html = stat('news', S.new_count, 'new announcements');
+  $('#homeStats').innerHTML = html + '<div class="stat"><div class="k">Loading…</div></div>';
+  if (!S.logged_in && !S.remembered) { $('#homeStats').innerHTML = html; return; }
+  let A = ATT, G = GR;
+  try { if (!A) A = await api('attendance/plan'); } catch(e){}
+  try { if (!FORMS) FORMS = await api('gmail'); } catch(e){}
+  if (A && A.overall) {
+    const low = A.subjects.filter(s => s.status === 'done').length;
+    html += stat('attendance', `<span class="s-${A.overall.status}">${fmtPct(A.overall.now)}</span>`, low ? `attendance · ${DONE_LINES[0]} in ${low} subject${low > 1 ? 's' : ''}` : 'overall attendance');
+    const nx = (A.upcoming || []).find(e => !e.holiday);
+    if (nx) { const n = dayDiff(A.today, nx.date); html += stat('attendance', n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n + ' days', (n > 1 ? 'until ' : '') + esc(nx.name)); }
+    if (A.bridges && A.bridges.length) html += stat('attendance', A.bridges.length, 'bridge bunks possible');
+  }
+  if (FORMS && FORMS.connected) html += stat('forms', FORMS.forms.filter(f => f.status === 'pending').length, 'forms to fill');
+  $('#homeStats').innerHTML = html;
+}
+function goTab(tab){ document.querySelector(`nav button[data-tab="${tab}"]`).click(); }
+$('#tab-home').addEventListener('click', async e => {
+  const g = e.target.closest('[data-go]'); if (g) goTab(g.dataset.go);
+  if (e.target.id === 'gotIt') { await api('settings', {seen_version: S.version}); await refreshStatus(); loadHome(); }
+});
+
+// ---------- boot
+(async () => {
+  await refreshStatus(); loadSettings(); loadAnns(); loadHome(); loadForms();
+  if (!S.logged_in && !S.remembered) showLogin();
+  else if (S.logged_in) loadSemesters();
+  if (S.job.running) pollJob();
+  setInterval(async () => { const before = S.new_count; await refreshStatus(); if (S.new_count !== before) loadAnns(); }, 60000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+requests
+charset_normalizer
+beautifulsoup4
+flask
+keyring
